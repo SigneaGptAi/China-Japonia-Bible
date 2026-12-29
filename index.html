@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0e0a" />
+  <title>Bible Tower — Turnul Scripturii</title>
+  <style>
+    :root {
+      --bg: #0f0e0a;
+      --card: #1a1814;
+      --gold: #d4af37;
+      --gold-dim: #b8962e;
+      --text: #e8e0d0;
+      --text-dim: #a89f8f;
+      --border: #2a2620;
+      --accent: #c9a227;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(180deg, #16140f 0%, #0f0e0a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 14px;
+    }
+    .logo-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #c9a227, #8b6914);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text { font-size: 1.35rem; font-weight: 700; color: var(--gold); letter-spacing: 0.02em; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"] {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; font-size: 0.95rem; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--gold); }
+    select { min-width: 180px; max-width: 100%; }
+    input[type="text"] { flex: 1; min-width: 140px; }
+    .btn {
+      background: var(--gold); color: #1a1408; border: none;
+      border-radius: 10px; padding: 9px 16px; font-weight: 600;
+      font-size: 0.95rem; cursor: pointer; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-outline {
+      background: transparent; color: var(--gold);
+      border: 1px solid var(--gold-dim);
+    }
+    main { padding: 16px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+    }
+    .welcome { text-align: center; padding: 28px 16px; }
+    .welcome .church { font-size: 2.4rem; margin-bottom: 12px; opacity: 0.9; }
+    .welcome h1 { font-size: 1.35rem; color: var(--gold); margin-bottom: 8px; font-weight: 600; }
+    .welcome p { color: var(--text-dim); font-size: 0.95rem; }
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1; text-align: center; padding: 10px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-dim); cursor: pointer;
+      font-weight: 600; font-size: 0.95rem;
+    }
+    .tab.active {
+      background: var(--gold); color: #1a1408; border-color: var(--gold);
+    }
+    .book-list {
+      max-height: 320px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .book-item {
+      padding: 11px 14px; border-radius: 8px; cursor: pointer;
+      color: var(--text); font-size: 0.98rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .book-item:hover, .book-item.active {
+      background: rgba(212, 175, 55, 0.12); color: var(--gold);
+    }
+    .chapter-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 8px; margin-top: 12px;
+    }
+    .ch-btn {
+      aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); font-weight: 600;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .ch-btn.active, .ch-btn:hover {
+      background: var(--gold); color: #1a1408; border-color: var(--gold);
+    }
+    .reader-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+    }
+    .reader-title { font-size: 1.25rem; color: var(--gold); font-weight: 600; }
+    .reader-meta { font-size: 0.85rem; color: var(--text-dim); }
+    .nav-btns { display: flex; gap: 8px; }
+    .verse {
+      margin-bottom: 12px; padding: 4px 0;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .verse-num {
+      color: var(--gold); font-weight: 600; min-width: 1.6em;
+      font-size: 0.9rem; padding-top: 2px;
+    }
+    .verse-text { flex: 1; font-size: 1.05rem; }
+    .notes textarea {
+      width: 100%; min-height: 90px; background: #12100c;
+      border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); padding: 12px; font-size: 0.95rem;
+      resize: vertical; outline: none;
+    }
+    .notes textarea:focus { border-color: var(--gold); }
+    .notes .hint { font-size: 0.8rem; color: var(--text-dim); margin-top: 6px; }
+    footer {
+      text-align: center; padding: 24px 16px 40px;
+      color: var(--text-dim); font-size: 0.82rem; line-height: 1.5;
+    }
+    footer strong { color: var(--gold-dim); }
+    .loading { text-align: center; padding: 40px; color: var(--text-dim); }
+    .error { color: #e07070; text-align: center; padding: 20px; }
+    .hidden { display: none !important; }
+    @media (min-width: 700px) {
+      main { padding: 24px; }
+      .layout { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">⛪</div>
+      <div class="logo-text">Bible Tower</div>
+    </div>
+    <div class="controls">
+      <select id="versionSelect" title="Bible version">
+        <option value="cuvs" selected>Chinese Union (Simplified) — 和合本简体</option>
+        <option value="cuv">Chinese Union (Traditional) — 和合本繁體</option>
+        <option value="kgy">Japanese Colloquial — 口語訳聖書</option>
+        <option value="kjv">King James Version (KJV)</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="Search verse (e.g. John 3:16)" />
+      <button class="btn" id="goBtn">Go</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Welcome -->
+    <div id="welcomeView" class="card welcome">
+      <div class="church">⛪</div>
+      <h1>Welcome to Bible Tower</h1>
+      <p>Choose a book from the Tower to begin reading.</p>
+      <p style="margin-top:8px;font-size:0.9rem">Old + New Testament • Public Domain Translations</p>
+    </div>
+
+    <div class="layout">
+      <!-- Sidebar / Book list -->
+      <div class="card" id="towerCard">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <span style="font-size:1.2rem">🏰</span>
+          <strong style="color:var(--gold)">The Tower</strong>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-testament="old">Old</button>
+          <button class="tab" data-testament="new">New</button>
+        </div>
+        <div class="book-list" id="bookList"></div>
+      </div>
+
+      <!-- Reader + chapters -->
+      <div>
+        <div id="chapterView" class="card hidden">
+          <div class="reader-header">
+            <div>
+              <div class="reader-title" id="bookTitle"></div>
+              <div class="reader-meta" id="bookMeta"></div>
+            </div>
+            <button class="btn btn-outline" id="backToBooks">← Books</button>
+          </div>
+          <div class="chapter-grid" id="chapterGrid"></div>
+        </div>
+
+        <div id="readerView" class="card hidden">
+          <div class="reader-header">
+            <div>
+              <div class="reader-title" id="chapterTitle"></div>
+              <div class="reader-meta" id="chapterMeta"></div>
+            </div>
+            <div class="nav-btns">
+              <button class="btn btn-outline" id="prevBtn">← Prev</button>
+              <button class="btn btn-outline" id="nextBtn">Next →</button>
+            </div>
+          </div>
+          <div id="verses"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Notes -->
+    <div class="card notes">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span>📝</span>
+        <strong style="color:var(--gold)">Personal Notes</strong>
+      </div>
+      <textarea id="notesArea" placeholder="Write your thoughts here... saved automatically on this device."></textarea>
+      <div class="hint">Notes are stored locally (localStorage). They never leave your device.</div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>Bible Tower — Turnul Scripturii</strong> • Built for a project worthy of Elon Musk<br />
+    Texts used are in the public domain (CUVS, CUV, KGY, KJV, etc.).<br />
+    Modern copyrighted translations are not included for legal reasons.<br />
+    API: midvash.com (public domain / open license).
+  </footer>
+
+  <script>
+    const API = 'https://api.midvash.com/v1';
+    const BOOKS = {
+      old: [
+        {slug:'genesis', en:'Genesis', zh:'创世记', ja:'創世記'},
+        {slug:'exodus', en:'Exodus', zh:'出埃及记', ja:'出エジプト記'},
+        {slug:'leviticus', en:'Leviticus', zh:'利未记', ja:'レビ記'},
+        {slug:'numbers', en:'Numbers', zh:'民数记', ja:'民数記'},
+        {slug:'deuteronomy', en:'Deuteronomy', zh:'申命记', ja:'申命記'},
+        {slug:'joshua', en:'Joshua', zh:'约书亚记', ja:'ヨシュア記'},
+        {slug:'judges', en:'Judges', zh:'士师记', ja:'士師記'},
+        {slug:'ruth', en:'Ruth', zh:'路得记', ja:'ルツ記'},
+        {slug:'1samuel', en:'1 Samuel', zh:'撒母耳记上', ja:'サムエル記上'},
+        {slug:'2samuel', en:'2 Samuel', zh:'撒母耳记下', ja:'サムエル記下'},
+        {slug:'1kings', en:'1 Kings', zh:'列王纪上', ja:'列王記上'},
+        {slug:'2kings', en:'2 Kings', zh:'列王纪下', ja:'列王記下'},
+        {slug:'1chronicles', en:'1 Chronicles', zh:'历代志上', ja:'歴代誌上'},
+        {slug:'2chronicles', en:'2 Chronicles', zh:'历代志下', ja:'歴代誌下'},
+        {slug:'ezra', en:'Ezra', zh:'以斯拉记', ja:'エズラ記'},
+        {slug:'nehemiah', en:'Nehemiah', zh:'尼希米记', ja:'ネヘミヤ記'},
+        {slug:'esther', en:'Esther', zh:'以斯帖记', ja:'エステル記'},
+        {slug:'job', en:'Job', zh:'约伯记', ja:'ヨブ記'},
+        {slug:'psalms', en:'Psalms', zh:'诗篇', ja:'詩篇'},
+        {slug:'proverbs', en:'Proverbs', zh:'箴言', ja:'箴言'},
+        {slug:'ecclesiastes', en:'Ecclesiastes', zh:'传道书', ja:'伝道の書'},
+        {slug:'songofsolomon', en:'Song of Solomon', zh:'雅歌', ja:'雅歌'},
+        {slug:'isaiah', en:'Isaiah', zh:'以赛亚书', ja:'イザヤ書'},
+        {slug:'jeremiah', en:'Jeremiah', zh:'耶利米书', ja:'エレミヤ書'},
+        {slug:'lamentations', en:'Lamentations', zh:'耶利米哀歌', ja:'哀歌'},
+        {slug:'ezekiel', en:'Ezekiel', zh:'以西结书', ja:'エゼキエル書'},
+        {slug:'daniel', en:'Daniel', zh:'但以理书', ja:'ダニエル書'},
+        {slug:'hosea', en:'Hosea', zh:'何西阿书', ja:'ホセア書'},
+        {slug:'joel', en:'Joel', zh:'约珥书', ja:'ヨエル書'},
+        {slug:'amos', en:'Amos', zh:'阿摩司书', ja:'アモス書'},
+        {slug:'obadiah', en:'Obadiah', zh:'俄巴底亚书', ja:'オバデヤ書'},
+        {slug:'jonah', en:'Jonah', zh:'约拿书', ja:'ヨナ書'},
+        {slug:'micah', en:'Micah', zh:'弥迦书', ja:'ミカ書'},
+        {slug:'nahum', en:'Nahum', zh:'那鸿书', ja:'ナホム書'},
+        {slug:'habakkuk', en:'Habakkuk', zh:'哈巴谷书', ja:'ハバクク書'},
+        {slug:'zephaniah', en:'Zephaniah', zh:'西番雅书', ja:'ゼパニヤ書'},
+        {slug:'haggai', en:'Haggai', zh:'哈该书', ja:'ハガイ書'},
+        {slug:'zechariah', en:'Zechariah', zh:'撒迦利亚书', ja:'ゼカリヤ書'},
+        {slug:'malachi', en:'Malachi', zh:'玛拉基书', ja:'マラキ書'}
+      ],
+      new: [
+        {slug:'matthew', en:'Matthew', zh:'马太福音', ja:'マタイによる福音書'},
+        {slug:'mark', en:'Mark', zh:'马可福音', ja:'マルコによる福音書'},
+        {slug:'luke', en:'Luke', zh:'路加福音', ja:'ルカによる福音書'},
+        {slug:'john', en:'John', zh:'约翰福音', ja:'ヨハネによる福音書'},
+        {slug:'acts', en:'Acts', zh:'使徒行传', ja:'使徒行伝'},
+        {slug:'romans', en:'Romans', zh:'罗马书', ja:'ローマ人への手紙'},
+        {slug:'1corinthians', en:'1 Corinthians', zh:'哥林多前书', ja:'コリント人への第一の手紙'},
+        {slug:'2corinthians', en:'2 Corinthians', zh:'哥林多后书', ja:'コリント人への第二の手紙'},
+        {slug:'galatians', en:'Galatians', zh:'加拉太书', ja:'ガラテヤ人への手紙'},
+        {slug:'ephesians', en:'Ephesians', zh:'以弗所书', ja:'エペソ人への手紙'},
+        {slug:'philippians', en:'Philippians', zh:'腓立比书', ja:'ピリピ人への手紙'},
+        {slug:'colossians', en:'Colossians', zh:'歌罗西书', ja:'コロサイ人への手紙'},
+        {slug:'1thessalonians', en:'1 Thessalonians', zh:'帖撒罗尼迦前书', ja:'テサロニケ人への第一の手紙'},
+        {slug:'2thessalonians', en:'2 Thessalonians', zh:'帖撒罗尼迦后书', ja:'テサロニケ人への第二の手紙'},
+        {slug:'1timothy', en:'1 Timothy', zh:'提摩太前书', ja:'テモテへの第一の手紙'},
+        {slug:'2timothy', en:'2 Timothy', zh:'提摩太后书', ja:'テモテへの第二の手紙'},
+        {slug:'titus', en:'Titus', zh:'提多书', ja:'テトスへの手紙'},
+        {slug:'philemon', en:'Philemon', zh:'腓利门书', ja:'ピレモンへの手紙'},
+        {slug:'hebrews', en:'Hebrews', zh:'希伯来书', ja:'ヘブル人への手紙'},
+        {slug:'james', en:'James', zh:'雅各书', ja:'ヤコブの手紙'},
+        {slug:'1peter', en:'1 Peter', zh:'彼得前书', ja:'ペテロの第一の手紙'},
+        {slug:'2peter', en:'2 Peter', zh:'彼得后书', ja:'ペテロの第二の手紙'},
+        {slug:'1john', en:'1 John', zh:'约翰一书', ja:'ヨハネの第一の手紙'},
+        {slug:'2john', en:'2 John', zh:'约翰二书', ja:'ヨハネの第二の手紙'},
+        {slug:'3john', en:'3 John', zh:'约翰三书', ja:'ヨハネの第三の手紙'},
+        {slug:'jude', en:'Jude', zh:'犹大书', ja:'ユダの手紙'},
+        {slug:'revelation', en:'Revelation', zh:'启示录', ja:'ヨハネの黙示録'}
+      ]
+    };
+
+    // Approximate chapter counts (standard Protestant canon)
+    const CHAPTERS = {
+      genesis:50,exodus:40,leviticus:27,numbers:36,deuteronomy:34,joshua:24,judges:21,ruth:4,
+      '1samuel':31,'2samuel':24,'1kings':22,'2kings':25,'1chronicles':29,'2chronicles':36,
+      ezra:10,nehemiah:13,esther:10,job:42,psalms:150,proverbs:31,ecclesiastes:12,songofsolomon:8,
+      isaiah:66,jeremiah:52,lamentations:5,ezekiel:48,daniel:12,hosea:14,joel:3,amos:9,obadiah:1,
+      jonah:4,micah:7,nahum:3,habakkuk:3,zephaniah:3,haggai:2,zechariah:14,malachi:4,
+      matthew:28,mark:16,luke:24,john:21,acts:28,romans:16,'1corinthians':16,'2corinthians':13,
+      galatians:6,ephesians:6,philippians:4,colossians:4,'1thessalonians':5,'2thessalonians':3,
+      '1timothy':6,'2timothy':4,titus:3,philemon:1,hebrews:13,james:5,'1peter':5,'2peter':3,
+      '1john':5,'2john':1,'3john':1,jude:1,revelation:22
+    };
+
+    let state = {
+      testament: 'old',
+      version: 'cuvs',
+      book: null,
+      chapter: null,
+      bookData: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const versionSelect = $('versionSelect');
+    const bookList = $('bookList');
+    const welcomeView = $('welcomeView');
+    const chapterView = $('chapterView');
+    const readerView = $('readerView');
+    const notesArea = $('notesArea');
+
+    // Notes
+    notesArea.value = localStorage.getItem('bible-tower-notes') || '';
+    notesArea.addEventListener('input', () => {
+      localStorage.setItem('bible-tower-notes', notesArea.value);
+    });
+
+    function getBookName(book) {
+      if (state.version === 'cuvs' || state.version === 'cuv') return book.zh;
+      if (state.version === 'kgy') return book.ja;
+      return book.en;
+    }
+
+    function renderBooks() {
+      const list = BOOKS[state.testament];
+      bookList.innerHTML = list.map(b => `
+        <div class="book-item ${state.book === b.slug ? 'active' : ''}" data-slug="${b.slug}">
+          ${getBookName(b)}
+        </div>
+      `).join('');
+      bookList.querySelectorAll('.book-item').forEach(el => {
+        el.addEventListener('click', () => selectBook(el.dataset.slug));
+      });
+    }
+
+    function selectBook(slug) {
+      state.book = slug;
+      state.chapter = null;
+      const book = [...BOOKS.old, ...BOOKS.new].find(b => b.slug === slug);
+      state.bookData = book;
+      welcomeView.classList.add('hidden');
+      readerView.classList.add('hidden');
+      chapterView.classList.remove('hidden');
+      $('bookTitle').textContent = getBookName(book);
+      $('bookMeta').textContent = state.version.toUpperCase() + ' • ' + (state.testament === 'old' ? 'Old Testament' : 'New Testament');
+      const count = CHAPTERS[slug] || 1;
+      $('chapterGrid').innerHTML = Array.from({length: count}, (_, i) =>
+        `<button class="ch-btn" data-ch="${i+1}">${i+1}</button>`
+      ).join('');
+      $('chapterGrid').querySelectorAll('.ch-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadChapter(+btn.dataset.ch));
+      });
+      renderBooks();
+    }
+
+    async function loadChapter(ch) {
+      state.chapter = ch;
+      chapterView.classList.add('hidden');
+      readerView.classList.remove('hidden');
+      $('chapterTitle').textContent = `${getBookName(state.bookData)} ${ch}`;
+      $('chapterMeta').textContent = state.version.toUpperCase();
+      $('verses').innerHTML = '<div class="loading">Loading…</div>';
+
+      try {
+        const url = `${API}/${state.version}/${state.book}/${ch}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Failed to load chapter');
+        const json = await res.json();
+        // API returns { data: { verses: [...] } } or similar – handle flexible shapes
+        let verses = [];
+        if (json.data && Array.isArray(json.data.verses)) {
+          verses = json.data.verses;
+        } else if (json.data && Array.isArray(json.data)) {
+          verses = json.data;
+        } else if (Array.isArray(json.verses)) {
+          verses = json.verses;
+        } else if (json.data && json.data.text) {
+          // single text fallback
+          $('verses').innerHTML = `<div class="verse"><span class="verse-text">${json.data.text}</span></div>`;
+          return;
+        } else {
+          // try to extract any verse-like objects
+          const possible = json.data || json;
+          if (possible && typeof possible === 'object') {
+            verses = Object.keys(possible)
+              .filter(k => !isNaN(k) || k.match(/^\d+$/))
+              .map(k => ({ number: +k, text: possible[k].text || possible[k] }));
+          }
+        }
+
+        if (!verses.length) {
+          // last resort: show raw
+          $('verses').innerHTML = `<div class="error">Could not parse chapter. Try another version.</div>`;
+          console.log(json);
+          return;
+        }
+
+        $('verses').innerHTML = verses.map(v => {
+          const num = v.number || v.verse || v.v || '';
+          const text = v.text || v.content || (typeof v === 'string' ? v : JSON.stringify(v));
+          return `<div class="verse"><span class="verse-num">${num}</span><span class="verse-text">${text}</span></div>`;
+        }).join('');
+      } catch (e) {
+        $('verses').innerHTML = `<div class="error">Error loading chapter. Check connection or try another version.<br>${e.message}</div>`;
+      }
+    }
+
+    // Navigation
+    $('prevBtn').addEventListener('click', () => {
+      if (state.chapter > 1) loadChapter(state.chapter - 1);
+    });
+    $('nextBtn').addEventListener('click', () => {
+      const max = CHAPTERS[state.book] || 1;
+      if (state.chapter < max) loadChapter(state.chapter + 1);
+    });
+    $('backToBooks').addEventListener('click', () => {
+      chapterView.classList.add('hidden');
+      readerView.classList.add('hidden');
+      welcomeView.classList.remove('hidden');
+      state.book = null;
+      renderBooks();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.testament = tab.dataset.testament;
+        renderBooks();
+      });
+    });
+
+    // Version change
+    versionSelect.addEventListener('change', () => {
+      state.version = versionSelect.value;
+      renderBooks();
+      if (state.book && state.chapter) loadChapter(state.chapter);
+      else if (state.book) selectBook(state.book);
+    });
+
+    // Search
+    function parseRef(str) {
+      str = str.trim().toLowerCase().replace(/\s+/g, ' ');
+      // simple patterns: john 3:16 / john 3 / 约翰福音 3:16 etc.
+      const m = str.match(/^(.+?)\s+(\d+)(?::(\d+))?$/);
+      if (!m) return null;
+      let bookPart = m[1].replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff]/gi, '');
+      const all = [...BOOKS.old, ...BOOKS.new];
+      let book = all.find(b =>
+        b.slug === bookPart ||
+        b.en.toLowerCase().replace(/\s/g,'') === bookPart ||
+        b.zh.includes(m[1]) ||
+        b.ja.includes(m[1])
+      );
+      if (!book) {
+        // fuzzy
+        book = all.find(b => b.en.toLowerCase().startsWith(bookPart) || b.slug.startsWith(bookPart));
+      }
+      if (!book) return null;
+      return { book: book.slug, chapter: +m[2], verse: m[3] ? +m[3] : null };
+    }
+
+    $('goBtn').addEventListener('click', () => {
+      const ref = parseRef($('searchInput').value);
+      if (!ref) {
+        alert('Format: Book Chapter:Verse  (e.g. John 3:16 or 约翰福音 3:16)');
+        return;
+      }
+      // determine testament
+      const isOld = BOOKS.old.some(b => b.slug === ref.book);
+      state.testament = isOld ? 'old' : 'new';
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.testament === state.testament);
+      });
+      selectBook(ref.book);
+      setTimeout(() => loadChapter(ref.chapter), 100);
+    });
+    $('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('goBtn').click();
+    });
+
+    // Init
+    renderBooks();
+  </script>
+</body>
+</html>
